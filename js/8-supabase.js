@@ -13,7 +13,7 @@ ${aMode==='up'?'<label for="an">Tu nombre</label><input class="in" id="an" autoc
 <label for="ap">Contraseña</label><input class="in" id="ap" type="password" autocomplete="${aMode==='up'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
 <p class="aerr" id="aerr" role="alert">${esc(msg)}</p><button class="btn p w" type="submit" id="ago">${aMode==='up'?'Crear mi cuenta':'Entrar'}</button></form>`}
 async function onLogin(user){let name=(user.user_metadata&&user.user_metadata.name)||'';try{const {data}=await sb.from('profiles').select('name').eq('id',user.id).maybeSingle();if(data&&data.name)name=data.name}catch(e){}
- ME={id:user.id,email:user.email,name:name||user.email.split('@')[0]};$('#auth').hidden=true;document.body.classList.remove('out');$('#meb').textContent=ini(ME.name);await loadData();render()}
+ ME={id:user.id,email:user.email,name:name||user.email.split('@')[0]};$('#auth').hidden=true;document.body.classList.remove('out');$('#meb').textContent=ini(ME.name);await loadData();await loadChats();startRealtime();render()}
 async function authSubmit(){const e=$('#ae').value.trim(),p=$('#ap').value,n=aMode==='up'?$('#an').value.trim():'',err=$('#aerr'),b=$('#ago');
  if(aMode==='up'&&!n){err.textContent='Escribe tu nombre.';return}if(!e||!p){err.textContent='Escribe tu correo y contraseña.';return}
  b.disabled=true;err.textContent='';try{
@@ -54,4 +54,4 @@ async function toggleWish(id){const w=S.wish.me,on=w.includes(id);
  if(error){toast('No se pudo guardar: '+error.message);return}
  if(on){w.splice(w.indexOf(id),1);toast('Quitada de las que quieres')}else{w.push(id);toast('Listo. Te avisamos cuando aparezca.')}render();refreshSheet()}
 const goTab=t=>{S.tab=t;history.replaceState(null,'','#'+t);closeSheet();render();scrollTo(0,0);if(ME&&['inicio','cartas'].includes(t))loadData().then(()=>{if(S.tab===t&&!cur)render()})};
-const openChat=(w,card)=>{const h=chatFor(w,card);h.un=0;openSheet(sChat,h.id);render()};
+const openChat=(w,card)=>{if(w==='me')return;const h=chatFor(w,card);openSheet(sChat,h.id);markRead(h);render()};
