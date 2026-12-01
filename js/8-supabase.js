@@ -13,7 +13,7 @@ ${aMode==='up'?'<label for="an">Tu nombre</label><input class="in" id="an" autoc
 <label for="ap">Contraseña</label><input class="in" id="ap" type="password" autocomplete="${aMode==='up'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
 <p class="aerr" id="aerr" role="alert">${esc(msg)}</p><button class="btn p w" type="submit" id="ago">${aMode==='up'?'Crear mi cuenta':'Entrar'}</button></form>`}
 async function onLogin(user){let name=(user.user_metadata&&user.user_metadata.name)||'';try{const {data}=await sb.from('profiles').select('name').eq('id',user.id).maybeSingle();if(data&&data.name)name=data.name}catch(e){}
- ME={id:user.id,email:user.email,name:name||user.email.split('@')[0]};$('#auth').hidden=true;document.body.classList.remove('out');$('#meb').textContent=ini(ME.name);await loadData();await loadChats();startRealtime();render()}
+ ME={id:user.id,email:user.email,name:name||user.email.split('@')[0]};$('#auth').hidden=true;document.body.classList.remove('out');$('#meb').textContent=ini(ME.name);await loadData();await loadOrders();await loadChats();startRealtime();render()}
 async function authSubmit(){const e=$('#ae').value.trim(),p=$('#ap').value,n=aMode==='up'?$('#an').value.trim():'',err=$('#aerr'),b=$('#ago');
  if(aMode==='up'&&!n){err.textContent='Escribe tu nombre.';return}if(!e||!p){err.textContent='Escribe tu correo y contraseña.';return}
  b.disabled=true;err.textContent='';try{
@@ -29,10 +29,9 @@ async function loadData(){
  if(r1.error){toast('No se pudieron cargar las cartas: '+r1.error.message);return}
  USERS={me:{id:'me',name:ME.name,rating:5,n:0},demo:USERS.demo};
  (r3.data||[]).forEach(p=>{if(p.id!==ME.id)USERS[p.id]={id:p.id,name:p.name||'Usuario',rating:5,n:0}});
- const keep={};S.items.filter(x=>x.status==='reservada').forEach(x=>keep[x.id]=1);
  const remember=r=>{if(!CACHE[r.card_id])CACHE[r.card_id]={id:r.card_id,name:r.card_name,set:r.card_set||'',num:r.card_num||'',img:r.card_img,ref:r.card_ref??null,full:false}};
  r1.data.forEach(remember);(r2.data||[]).forEach(remember);saveCat();
- S.items=r1.data.map(r=>({id:r.id,card:r.card_id,owner:r.owner===ME.id?'me':r.owner,cond:r.cond,status:keep[r.id]?'reservada':r.status,price:r.price,photos:r.photos||[]}));
+ S.items=r1.data.map(r=>({id:r.id,card:r.card_id,owner:r.owner===ME.id?'me':r.owner,cond:r.cond,status:r.status,price:r.price,photos:r.photos||[]}));
  S.wish={me:[]};(r2.data||[]).forEach(w=>{const k=w.user_id===ME.id?'me':w.user_id;(S.wish[k]=S.wish[k]||[]).push(w.card_id)});
 }
 async function upPhotos(list){const out=[];for(const p of list){if(!p.startsWith('data:')){out.push(p);continue}
@@ -53,5 +52,5 @@ async function toggleWish(id){const w=S.wish.me,on=w.includes(id);
  const {error}=on?await sb.from('wishlist').delete().eq('user_id',ME.id).eq('card_id',id):await sb.from('wishlist').insert(snap(id));
  if(error){toast('No se pudo guardar: '+error.message);return}
  if(on){w.splice(w.indexOf(id),1);toast('Quitada de las que quieres')}else{w.push(id);toast('Listo. Te avisamos cuando aparezca.')}render();refreshSheet()}
-const goTab=t=>{S.tab=t;history.replaceState(null,'','#'+t);closeSheet();render();scrollTo(0,0);if(ME&&['inicio','cartas'].includes(t))loadData().then(()=>{if(S.tab===t&&!cur)render()})};
+const goTab=t=>{S.tab=t;history.replaceState(null,'','#'+t);closeSheet();render();scrollTo(0,0);if(ME&&['inicio','cartas','actividad'].includes(t))Promise.all([loadData(),loadOrders()]).then(()=>{if(S.tab===t&&!cur)render()})};
 const openChat=(w,card)=>{if(w==='me')return;const h=chatFor(w,card);openSheet(sChat,h.id);markRead(h);render()};

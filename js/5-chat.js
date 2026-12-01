@@ -54,4 +54,10 @@ function startRealtime(){if(rtOn||!sb)return;rtOn=true;
   if(cur&&cur.fn===sChat&&cur.arg===h.id){refreshSheet();h.un=1;markRead(h)}
   else{if(!fresh)h.un++;notify(`${U(h.w).name} te escribió sobre ${C(h.card).name}.`);toast(`Nuevo mensaje de ${U(h.w).name}`)}
   render()}).subscribe();
+ // Compras y ventas: cuando cambia una orden tuya, recarga y avisa
+ sb.channel('ordenes').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async()=>{const old=await loadOrders();if(!old)return;
+  (S.orders||[]).forEach(o=>{if(old[o.id]===o.status)return;const n=C(o.card).name,b=o.buyer==='me';
+   const t=!old[o.id]?(b?null:`${U(o.buyer).name} quiere tu ${n}. Estamos confirmando su pago.`):o.status==='pagado'?(b?`Confirmamos tu pago por ${n}.`:`Pago confirmado: entrega tu ${n}.`):o.status==='en_tienda'?(b?`Tu ${n} ya está en la tienda.`:null):o.status==='completado'?(b?`¡${n} ya es tuya!`:`¡Vendiste tu ${n}!`):o.status==='cancelado'?`Se canceló la orden de ${n}.`:null;
+   if(t){notify(t);toast(t)}});
+  await loadData();if(cur&&(cur.fn===sOrder||cur.fn===sAdmin))refreshSheet();render()}).subscribe();
 }
