@@ -10,7 +10,7 @@ Marketplace de cartas Pokémon TCG para Panamá: catálogo real, inventario, lis
   - `2-inicio.js` — Inicio: catálogo, coincidencias y detalle de carta
   - `3-compras.js` — Compras: pago protegido y entrega con código
   - `4-cambios.js` — Cambios: proponer y seguir un intercambio
-  - `5-chat.js` — Chat privado entre usuarios (por ahora en modo de prueba)
+  - `5-chat.js` — Chat privado en tiempo real entre usuarios
   - `6-cartas.js` — Mis cartas: agregar, editar y buscar en el catálogo
   - `7-vistas.js` — Pantallas: mensajes, actividad, torneos y perfil
   - `8-supabase.js` — Supabase: cuentas, base de datos y fotos
