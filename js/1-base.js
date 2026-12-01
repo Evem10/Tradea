@@ -51,7 +51,9 @@ const net=p=>Math.round(p*(1-FEE)*100)/100;
 const notify=t=>S.notes.unshift({t,r:false});
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const xbtn=`<button class="ib" data-act="close" aria-label="Cerrar">${ic('x')}</button>`;
-const art=(c,cls='',big)=>c.img?`<div class="art pic ${cls}"><img src="${esc(c.img)}/${big?'high':'low'}.webp" loading="lazy" alt="${esc(c.name)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="an">${esc(c.name)}</span></div>`:`<div class="art t-colorless ${cls}" aria-hidden="true"><span class="an">${esc(c.name)}</span><span class="gl"></span></div>`;
+const art=(c,cls='',big)=>c.img?`<div class="art pic ${cls}"><img src="${esc(c.img)}/${big?'high':'low'}.webp" loading="lazy" alt="${esc(c.name)}" onerror="imgFail(this)"><span class="an">${esc(c.name)}</span></div>`:`<div class="art t-colorless ${cls}" aria-hidden="true"><span class="an">${esc(c.name)}</span><span class="gl"></span></div>`;
+// Si la imagen .webp falla, prueba la .png; si también falla, muestra el nombre
+const imgFail=el=>{const s=el.getAttribute('src')||'';if(/\.webp$/.test(s)){el.src=s.replace(/\.webp$/,'.png');return}el.parentNode.classList.add('noimg');el.remove()};
 const okSrc=s=>typeof s==='string'&&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)||/^https:\/\/pamitfqqxvcannspenhb\.supabase\.co\/storage\/v1\/object\/public\/fotos\/[\w\-./%]+$/.test(s));
 const pic=(it,cls='')=>{const p=(it.photos||[]).find(okSrc);return p?`<div class="ph ${cls}"><img src="${p}" alt="Foto de ${esc(C(it.card).name)}"></div>`:art(C(it.card),cls)};
 const condTag=k=>`<span class="tag k" title="${COND[k][0]}">${k}</span>`;
