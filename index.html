@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tradea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body class="out">
+<div id="auth" hidden></div>
+<header class="top"><div class="bar">
+<button class="logo" data-act="tab" data-tab="inicio" aria-label="Tradea, ir al inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="15" height="21" rx="3" transform="rotate(-10 10 17)" fill="#1f5eff"/><rect x="14" y="4" width="15" height="21" rx="3" transform="rotate(10 21 14)" fill="#ff6a3d"/></svg>tradea</button>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+<span class="sp"></span>
+<button class="ib" data-act="notes" aria-label="Avisos" id="bell"></button>
+<button class="ib me-b" id="meb" data-act="tab" data-tab="perfil" aria-label="Tu perfil">TÚ</button>
+</div></header>
+<main id="main"><p>Cargando…</p></main>
+<div class="scrim" id="scrim" data-act="close"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalle"></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="js/1-base.js"></script>
+<script src="js/2-inicio.js"></script>
+<script src="js/3-compras.js"></script>
+<script src="js/4-cambios.js"></script>
+<script src="js/5-chat.js"></script>
+<script src="js/6-cartas.js"></script>
+<script src="js/7-vistas.js"></script>
+<script src="js/8-supabase.js"></script>
+<script src="js/9-acciones.js"></script>
+</body>
+</html>
