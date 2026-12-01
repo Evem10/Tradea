@@ -1,6 +1,6 @@
 // Tradea · Acciones de los botones y arranque de la app
 const A={
- tab:d=>goTab(d.tab),
+ tab:d=>{goTab(d.tab);if(d.tab==='mensajes'&&ME)loadChats().then(()=>{if(S.tab==='mensajes'&&!cur)render()})},
  amode:d=>{aMode=d.v;showAuth()},
  logout:async()=>{await sb.auth.signOut();showAuth()},
  savename:()=>saveName(),
@@ -11,7 +11,7 @@ const A={
  close:closeSheet,
  card:d=>{openSheet(sCard,d.id);ensureDetail(d.id).then(()=>{if(cur&&cur.fn===sCard&&cur.arg===d.id)refreshSheet()})},
  chat:d=>openChat(d.w,d.card),
- openchat:d=>{const h=S.chats.find(x=>x.id===d.id);h.un=0;openSheet(sChat,h.id);render()},
+ openchat:d=>{const h=S.chats.find(x=>x.id===d.id);openSheet(sChat,h.id);markRead(h);render()},
  qr:d=>sendMsg(d.id,d.t),
  wish:d=>toggleWish(d.id),
  add:d=>{if(d.card){S.form={card:d.card,status:d.st||'coleccion',cond:'NM',price:'',photos:[]};openSheet(sForm)}else{S.addSt=d.st||'coleccion';openSheet(sPick,'own')}},
