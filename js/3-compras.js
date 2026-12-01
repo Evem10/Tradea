@@ -40,7 +40,7 @@ ${ready?`<div class="pay"><div class="yappy">Yappy</div><div><span class="meta">
 <label class="meta" for="ynom" style="display:block;margin-top:10px">Nombre de tu cuenta Yappy</label><input class="in" id="ynom" autocomplete="name" maxlength="60" value="${esc(ME?ME.name:'')}">
 <div class="safe">${ic('shield')}<span>Tradea guarda tu dinero. A ${esc(u.name)} solo le pagamos cuando tienes la carta y se confirma con tu código. Si algo sale mal, te lo devolvemos.</span></div>
 <button class="btn p w" data-act="pay" data-id="${id}">Ya pagué · Enviar</button>`
-:`<div class="status"><h3>Los pagos todavía no están activos</h3><p>Mientras tanto puedes escribirle a ${esc(u.name)} por el chat.</p><button class="btn s g" data-act="chat" data-w="${it.owner}" data-card="${it.card}">${ic('chat')}Preguntar</button></div>`}`}
+:`<div class="status"><h3>Los pagos todavía no están activos</h3>${ADMIN?'<p>Falta tu número de Yappy.</p><button class="btn s p" data-act="admin">Ponerlo ahora</button>':''}<p>Mientras tanto puedes escribirle a ${esc(u.name)} por el chat.</p><button class="btn s g" data-act="chat" data-w="${it.owner}" data-card="${it.card}">${ic('chat')}Preguntar</button></div>`}`}
 async function doPay(id){const it=I(id),ref=$('#yref').value.trim(),nom=$('#ynom').value.trim();
  if(ref.length<4){toast('Escribe el número de confirmación de Yappy');$('#yref').focus();return}
  if(nom.length<2){toast('Escribe el nombre de tu cuenta Yappy');$('#ynom').focus();return}
@@ -96,6 +96,12 @@ function sAdmin(){
 <p class="grp">Por pagar a vendedores (${pagar.length})</p>
 <div class="list">${pagar.map(o=>{const y=COBROS[o.sellerId];return `<div class="li st al">${head(o)}<span class="meta" style="display:block">Enviar <b>${money(o.price-o.fee)}</b> ${y?`al Yappy <b>${esc(y)}</b>`:'· <span style="color:var(--co)">aún no puso su Yappy</span>'}</span></span><button class="btn s p" data-act="apaid" data-id="${o.id}" ${y?'':'disabled'}>Ya le pagué</button></div>`}).join('')||'<p class="sub">No le debes nada a nadie.</p>'}</div>
 <p class="meta" style="margin-top:16px">Ganancia por comisiones en ventas completadas: <b>${money(sum(A_.filter(o=>o.status==='completado').map(o=>o.fee)))}</b></p>`}
-async function saveAjustes(){const y=$('#ay').value.trim(),n=$('#an2').value.trim()||'Tradea';const {error}=await sb.from('ajustes').update({yappy:y,yappy_nombre:n}).eq('id',1);if(error){toast('No se pudo guardar: '+error.message);return}AJ={yappy:y,yappy_nombre:n};toast('Guardado')}
+async function saveAjustes(){const y=$('#ay').value.trim(),n=$('#an2').value.trim()||'Tradea';
+ if(y.replace(/\D/g,'').length<7){toast('Escribe tu número de Yappy completo');$('#ay').focus();return}
+ // .select() devuelve las filas cambiadas: si viene vacío, la base de datos no dejó guardar
+ const {data,error}=await sb.from('ajustes').update({yappy:y,yappy_nombre:n}).eq('id',1).select();
+ if(error){toast('No se pudo guardar: '+error.message);return}
+ if(!data||!data.length){toast('No se guardó: esta cuenta no es la de administrador.');return}
+ AJ=data[0];toast('Guardado. Los pagos ya están activos.');refreshSheet()}
 async function saveMyYappy(){const y=$('#myy').value.trim();if(y.replace(/\D/g,'').length<7){toast('Escribe un número de Yappy válido');return}
  const {error}=await sb.from('cobros').upsert({user_id:ME.id,yappy:y,updated_at:new Date().toISOString()});if(error){toast('No se pudo guardar: '+error.message);return}MYY=y;toast('Listo. Ahí te enviaremos el dinero de tus ventas.');render()}
