@@ -1,7 +1,6 @@
 // Tradea · Inicio: catálogo, coincidencias y detalle de carta
 function matches(){return Object.values(USERS).filter(u=>u.id!=='me').map(u=>({u,they:S.items.filter(it=>it.owner===u.id&&tradable(it)&&S.wish.me.includes(it.card)),mine:S.items.filter(it=>it.owner==='me'&&it.status!=='reservada'&&(S.wish[u.id]||[]).includes(it.card))})).filter(m=>m.they.length&&m.mine.length)}
 function tView(t){const mine=t.from==='me';return {mine,other:U(mine?t.to:t.from),give:(mine?t.give:t.get).map(I).filter(Boolean),get:(mine?t.get:t.give).map(I).filter(Boolean),pay:mine?t.cash:-t.cash}}
-function chatFor(w,card){let h=S.chats.find(x=>x.w===w&&x.card===card);if(!h){h={id:uid('h'),w,card,un:0,msgs:[]};S.chats.unshift(h)}return h}
 const unread=()=>sum(S.chats.map(h=>h.un));
 function activity(){
  const need=[],run=[],done=[];
@@ -45,7 +44,7 @@ ${(()=>{const rec=S.items.filter(it=>it.owner!=='me'&&listed(it)).slice(-8).reve
 <div class="sec"><div><h2>Catálogo de cartas</h2><p class="sub">Todas las cartas oficiales con su imagen. Toca una para agregarla a tu inventario, marcar que la quieres o ver quién la tiene.</p></div></div>
 <div class="row" style="margin-bottom:16px"><div class="chips">${[['todas','Todas'],['venta','En venta'],['cambio','Para cambio']].map(([k,l])=>`<button class="chip" data-act="f" data-v="${k}" aria-pressed="${S.f===k}">${l}</button>`).join('')}</div><select class="in" id="set" style="width:auto;min-height:40px;max-width:100%" aria-label="Elegir set">${setOpts()}</select></div>
 <div class="grid" id="grid"></div>
-<p class="foot">Catálogo, imágenes y precio de mercado (TCGplayer) cargados en vivo desde TCGdex. Tus cartas, tu lista y tus publicaciones ya se guardan en la base de datos. Compras, cambios, chat y torneos siguen en modo de prueba. App no oficial, sin relación con The Pokémon Company.</p>`};
+<p class="foot">Catálogo, imágenes y precio de mercado (TCGplayer) cargados en vivo desde TCGdex. Tus cartas, tu lista y tus publicaciones ya se guardan en la base de datos. El chat es en tiempo real. Compras, cambios y torneos siguen en modo de prueba. App no oficial, sin relación con The Pokémon Company.</p>`};
 const catTile=(c,act='card',extra='')=>{const ch=cheapest(c.id),tr=offersOf(c.id).filter(tradable).length,have=S.items.some(it=>it.card===c.id&&it.owner==='me');return `<button class="tile" data-act="${act}" data-id="${c.id}" ${extra}>${S.wish.me.includes(c.id)?'<span class="flag tag c">La quieres</span>':have?'<span class="flag tag b">La tienes</span>':''}${art(c)}<span class="nm">${esc(c.name)}</span><span class="meta">${esc(c.set)} · #${esc(c.num)}</span>${ch?`<span class="price">Desde ${money(ch.price)}</span>`:''}${tr?`<span><span class="tag o">${tr} para cambio</span></span>`:''}${!ch&&!tr?'<span class="meta">Sin ofertas todavía</span>':''}</button>`};
 const POP=[['sv08.5','Prismatic Evolutions'],['sv03.5','151'],['sv08','Surging Sparks'],['swsh7','Evolving Skies'],['sv03','Obsidian Flames']];
 const setOpts=()=>{const ks=Object.keys(SETS);const list=ks.length?ks.slice().reverse().map(k=>[k,SETS[k]]):POP;return list.map(([k,n])=>`<option value="${esc(k)}" ${S.set===k?'selected':''}>${esc(n)}</option>`).join('')};
