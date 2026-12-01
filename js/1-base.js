@@ -8,7 +8,7 @@ const PTS=[{id:'p1',name:'Tienda aliada en Albrook Mall',h:'lunes a sábado, de 
 const FEE=0.06,KEY='tradea-v3';
 const COND={NM:['Near Mint','Casi perfecta. Sin marcas visibles, como recién sacada del sobre.'],LP:['Lightly Played','Poco jugada. Desgaste leve en bordes o esquinas, solo visible de cerca.'],MP:['Moderately Played','Jugada. Desgaste visible en bordes, esquinas o rayones en la superficie.'],HP:['Heavily Played','Muy jugada. Mucho desgaste, marcas fuertes o doblez leve.'],DMG:['Damaged','Dañada. Rotura, doblez fuerte, agua o escritura.']};
 const MULT={NM:1,LP:.85,MP:.7,HP:.5,DMG:.3};
-const STAT={coleccion:'Guardada',venta:'En venta',cambio:'Para cambio',ambos:'Venta o cambio',reservada:'Vendida, por entregar'};
+const STAT={coleccion:'Guardada',venta:'En venta',cambio:'Para cambio',ambos:'Venta o cambio',reservada:'Vendida, por entregar',vendida:'Vendida'};
 function seed(){
  const it=(id,card,owner,cond,status,price)=>({id,card,owner,cond,status,price:price||null,photos:[]});
  return {tab:'inicio',welcome:true,f:'todas',q:'',mine:'tengo',wallet:0,pass:false,draft:null,form:null,bmode:'tienda',tmode:'tienda',typed:{},
@@ -45,7 +45,7 @@ const code4=()=>String(1000+Math.floor(Math.random()*9000));
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const tradable=it=>it.status==='cambio'||it.status==='ambos';
 const forSale=it=>it.status==='venta'||it.status==='ambos';
-const listed=it=>it.status!=='coleccion'&&it.status!=='reservada';
+const listed=it=>['venta','cambio','ambos'].includes(it.status);
 const val=it=>Math.round((C(it.card).ref||it.price||0)*MULT[it.cond]);
 const net=p=>Math.round(p*(1-FEE)*100)/100;
 const notify=t=>S.notes.unshift({t,r:false});
