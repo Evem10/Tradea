@@ -11,11 +11,13 @@ function activity(){
   else if(t.status==='en_punto'&&!t.ok.me)need.push({...r,t:`Confirma tu cambio con ${o}`,s:t.mode==='persona'?'En persona':P(t.point).name});
   else if(t.status==='en_punto')run.push({...r,t:`Cambio con ${o}`,s:`Esperando que ${o} confirme`});
   else done.push({...r,t:`Cambio con ${o}`,s:{completado:'Completado',rechazado:'No se hizo',contra:'Propusiste otra cosa'}[t.status]});});
- S.orders.forEach(o=>{const it=I(o.item);if(!it)return;const buyer=o.buyer==='me',r={k:'order',id:o.id,it},n=esc(C(it.card).name),on=esc(U(buyer?o.seller:o.buyer).name);
-  if(o.status==='completado')done.push({...r,t:`${buyer?'Compraste':'Vendiste'} ${n}`,s:buyer?'Completado':`Recibiste ${money(net(o.price))}`});
-  else if(o.mode==='persona')need.push({...r,t:`${buyer?'Recibe':'Entrega'} tu ${n} en persona`,s:`Coordina con ${on} por el chat`});
-  else if(buyer&&o.status==='entregado')need.push({...r,t:`Retira tu ${n}`,s:P(o.point).name});
-  else if(!buyer&&o.status==='pagado')need.push({...r,t:`Lleva tu ${n} a la tienda`,s:`${P(o.point).name}, en 48 horas`});
+ (S.orders||[]).forEach(o=>{const buyer=o.buyer==='me',r={k:'order',id:o.id,it:{card:o.card,photos:o.photos}},n=esc(C(o.card).name),on=esc(U(buyer?o.seller:o.buyer).name),pers=o.mode==='persona',pt=o.point?P(o.point).name:'';
+  if(o.status==='cancelado')done.push({...r,t:`${buyer?'Compra':'Venta'} cancelada: ${n}`,s:o.nota||'No se hizo'});
+  else if(o.status==='completado'){if(buyer)done.push({...r,t:`Compraste ${n}`,s:'Ya está en tus cartas'});else if(!o.paid&&!MYY)need.push({...r,t:`Agrega tu Yappy para cobrar ${n}`,s:`Te debemos ${money(o.price-o.fee)}`});else done.push({...r,t:`Vendiste ${n}`,s:o.paid?`Te pagamos ${money(o.price-o.fee)}`:`Te enviaremos ${money(o.price-o.fee)} a tu Yappy`})}
+  else if(o.status==='por_confirmar')run.push({...r,t:buyer?`Compraste ${n}`:`${on} quiere tu ${n}`,s:'Confirmando el pago de Yappy'});
+  else if(pers)need.push({...r,t:`${buyer?'Recibe':'Entrega'} tu ${n} en persona`,s:`Coordina con ${on} por el chat`});
+  else if(buyer&&o.status==='en_tienda')need.push({...r,t:`Retira tu ${n}`,s:pt});
+  else if(!buyer&&o.status==='pagado')need.push({...r,t:`Lleva tu ${n} a la tienda`,s:`${pt}, en 48 horas`});
   else if(buyer)run.push({...r,t:`Compraste ${n}`,s:'El vendedor la está llevando a la tienda'});
   else run.push({...r,t:`Vendiste ${n}`,s:'Esperando que el comprador la retire'});});
  return {need,run,done};
@@ -44,7 +46,7 @@ ${ms.length?`<div class="sec"><h2>Cambios que te convienen</h2></div><div class=
 <div class="chips" style="margin-bottom:16px">${[['todas','Todas'],['venta','En venta'],['cambio','Para cambio']].map(([k,l])=>`<button class="chip" data-act="f" data-v="${k}" aria-pressed="${S.f===k}">${l}</button>`).join('')}</div>
 <div id="ventas"></div>
 <div id="catbox"></div>
-<p class="foot">Catálogo, imágenes y precio de mercado (TCGplayer) cargados en vivo desde TCGdex. Tus cartas, tu lista y tus publicaciones ya se guardan en la base de datos. El chat es en tiempo real. Compras, cambios y torneos siguen en modo de prueba. App no oficial, sin relación con The Pokémon Company.</p>`};
+<p class="foot">Catálogo, imágenes y precio de mercado (TCGplayer) cargados en vivo desde TCGdex. Tus cartas, tu lista y tus publicaciones ya se guardan en la base de datos. El chat y las compras con Yappy son reales. Cambios y torneos siguen en modo de prueba. App no oficial, sin relación con The Pokémon Company.</p>`};
 // Una carta publicada (en venta o para cambio)
 const saleTile=it=>{const c=C(it.card),mine=it.owner==='me';return `<button class="tile" data-act="card" data-id="${esc(it.card)}"><span class="cnd">${condTag(it.cond)}</span>${mine?'<span class="flag tag b">Tu carta</span>':''}${pic(it)}<span class="nm">${esc(c.name)}</span><span class="meta">${esc(c.set||'')}${c.num?' · #'+esc(c.num):''}</span>${forSale(it)?`<span class="price">${money(it.price)}</span>`:''}${tradable(it)?'<span><span class="tag o">'+(forSale(it)?'También cambio':'Para cambio')+'</span></span>':''}<span class="meta">${mine?'Publicada por ti':esc(U(it.owner).name)}</span></button>`};
 // Lista de todas las cartas publicadas, filtradas por nombre y por tipo
