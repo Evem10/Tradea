@@ -4,7 +4,7 @@ const A={
  amode:d=>{aMode=d.v;showAuth()},
  logout:async()=>{await sb.auth.signOut();showAuth()},
  savename:()=>saveName(),
- f:d=>{S.f=d.v;render()},
+ f:d=>{S.f=d.v;document.querySelectorAll('[data-act=f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.f));drawVentas()},
  mine:d=>{S.mine=d.v;render()},
  hidew:()=>{S.welcome=false;render()},
  focus:()=>{const q=$('#q');q.scrollIntoView({block:'center'});q.focus()},
@@ -57,9 +57,9 @@ const A={
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el.dataset)}});
 document.addEventListener('submit',e=>{if(e.target.id==='aform'){e.preventDefault();authSubmit();return}const f=e.target.closest('form[data-chat]');if(!f)return;e.preventDefault();sendMsg(f.dataset.chat,$('#msg').value)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;drawGrid()}if(t.id==='cq')$('#pk').innerHTML=pickList(t.value,t.dataset.mode);if(t.id==='tq')$('#tk').innerHTML=tradeFind(t.value);if(t.id==='msg'&&cur)S.typed[cur.arg]=t.value;if(t.id==='fp'&&S.form){S.form.price=t.value;const n=Number(t.value);$('#fn').textContent=(n>0?`Recibes ${money(net(n))} después de la comisión de 6 %. `:'')+(pPanama(S.form.card,S.form.cond)?`Precio sugerido en ${S.form.cond}: ${money(pPanama(S.form.card,S.form.cond))}.`:'')}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='set'){S.set=t.value;drawGrid()}if(t.id==='fa'&&S.form){S.form.status=t.checked?'ambos':'venta'}if(t.id==='comp'&&S.draft){S.draft.comp=t.checked}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='fa'&&S.form){S.form.status=t.checked?'ambos':'venta'}if(t.id==='comp'&&S.draft){S.draft.comp=t.checked}
  if(t.id==='fph'&&S.form){const fs=[...t.files].slice(0,3-S.form.photos.length);for(const f of fs){const d=await shrink(f);if(okSrc(d))S.form.photos.push(d)}if(!fs.length)return;refreshSheet();toast(fs.length===1?'Foto agregada':'Fotos agregadas')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeSheet()});
 const fromHash=()=>{const h=location.hash.slice(1);if(V[h])S.tab=h};
 addEventListener('hashchange',()=>{fromHash();render()});
-fromHash();boot();loadSets().then(()=>{const sel=$('#set');if(sel)sel.innerHTML=setOpts()});
+fromHash();boot();
